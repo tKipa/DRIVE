@@ -1,0 +1,34 @@
+name: DRIVE — Test and build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run engine and sound tests
+        run: npm test
+      - name: Build responsive browser game
+        run: npm run build
+      - name: Verify generated JavaScript
+        run: node --check dist/drive.js
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drive-web
+          path: dist/
+          if-no-files-found: error

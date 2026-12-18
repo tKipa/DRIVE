@@ -1,0 +1,16 @@
+{
+  "name": "jumpriff-drive",
+  "version": "0.3.0",
+  "private": true,
+  "description": "DRIVE by JUMPRIFF — responsive dual-direction crash game prototype",
+  "scripts": {
+    "dev": "node scripts/serve.cjs",
+    "start": "node scripts/serve.cjs",
+    "build": "node scripts/build.cjs",
+    "bundle": "node scripts/build.cjs --bundle",
+    "test": "node tests/engine.test.cjs && node tests/sound.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

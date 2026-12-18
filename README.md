@@ -41,7 +41,7 @@ When changing source files, regenerate the root standalone bundle with `npm run 
 
 ## Responsive layout
 
-Desktop uses the full viewport without a fixed-width wrapper. From 640px up the speedometer stays on the left and the controls and session stay on the right. Below 640px the speedometer sits above side-by-side direction cards. Extremely short windows scroll vertically to keep the controls readable. The session history scrolls independently. The canvas fits and redraws whenever the viewport changes.
+Desktop uses the full viewport without a fixed-width wrapper. Above 680px the speedometer stays on the left and the controls and session stay on the right. At 680px and below the speedometer sits above side-by-side direction cards. Extremely short windows scroll vertically to keep the controls readable. On desktop the session history scrolls independently. The canvas fits and redraws whenever the viewport changes.
 
 ## Game mechanics and scope
 

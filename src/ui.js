@@ -8,6 +8,7 @@ const fmt=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFrac
 const mult=n=>(n/100).toFixed(2)+'×';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const canvas=$('gauge'), ctx=canvas.getContext('2d');let angle=0, displayPrevious={reverse:97,drive:97}, landing=null, raf=0, ledger=[];
+const mobileLayout=matchMedia('(max-width:680px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function showError(e){$('stateHint').textContent=e.message;$('stateHint').classList.add('error');}
@@ -30,9 +31,12 @@ function draw(){
 const w=canvas.clientWidth,h=canvas.clientHeight, dpr=Math.min(devicePixelRatio||1,2);if(!w||!h)return;
 if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-// Fit the full semicircle within both dimensions, with scalable ticks and labels.
-const r=Math.max(12,Math.min(w*.455,h*.87)), scale=clamp(r/190,.72,3.5);
-const cx=w/2, cy=(h+r)/2-scale*4, labelR=r*.73;
+// Mobile uses the original 260px canvas with the readout below the needle.
+const mobile=mobileLayout.matches;
+const r=mobile ? Math.min(w*.39,h*.61) : Math.max(12,Math.min(w*.455,h*.87));
+const scale=mobile ? 1 : clamp(r/190,.72,3.5);
+const cx=w/2, cy=mobile ? h*.69 : (h+r)/2-scale*4, labelR=r*(mobile ? .76 : .73);
+const labelSize=mobile ? clamp(r*.087,10,15) : clamp(r*.084,9,32);
 const point=(a,rr)=>[cx+Math.sin(a*Math.PI/180)*rr,cy-Math.cos(a*Math.PI/180)*rr];
 const arc=(a,b,rr,color,width)=>{ctx.beginPath();ctx.arc(cx,cy,rr,(a-90)*Math.PI/180,(b-90)*Math.PI/180);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
 let glow=ctx.createRadialGradient(cx,cy,r*.1,cx,cy,r*1.3);glow.addColorStop(0,'#1e2938');glow.addColorStop(1,'#11172000');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
@@ -40,7 +44,7 @@ arc(-94,94,r+11*scale,'#303b4a',scale);arc(-92,92,r+5*scale,'#080d15',9*scale);
 arc(-89,-4,r,'#ffba55',4*scale);arc(4,89,r,'#4ca8ff',4*scale);arc(-3,3,r,'#e9eff9',4*scale);
 for(let i=0;i<=48;i++){let a=-88+i*176/48;let isMajor=i%6===0;let p=point(a,r-7*scale),q=point(a,r-(isMajor?23:15)*scale);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineWidth=(isMajor?2:1)*scale;ctx.strokeStyle=isMajor?'#cfdae8':'#566478';ctx.stroke()}
 const ls=sectors(displayPrevious.reverse,g.mode).reverse(), rs=sectors(displayPrevious.drive,g.mode), vals=[...ls,0,...rs];
-for(let i=0;i<9;i++){let a=(i-4)*22,p=point(a,labelR);ctx.font='800 '+Math.max(9,Math.min(32,r*.084))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=i===4?'#f4f6fa':i<4?colors.reverse:colors.drive;ctx.fillText(i===4?'0':mult(vals[i]),p[0],p[1],labelR*.34)}
+for(let i=0;i<9;i++){let a=(i-4)*22,p=point(a,labelR);ctx.font='800 '+labelSize+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=i===4?'#f4f6fa':i<4?colors.reverse:colors.drive;const label=i===4?'0':mult(vals[i]);if(mobile)ctx.fillText(label,...p);else ctx.fillText(label,...p,labelR*.34)}
 if(landing){const a=(landing.index-4)*22;arc(a-4,a+4,r+5*scale,colors[landing.side],8*scale)}
 ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);ctx.shadowColor=landing?colors[landing.side]:'#d6e4ff';ctx.shadowBlur=9*scale;ctx.fillStyle='#edf5ff';ctx.beginPath();ctx.moveTo(-5*scale,9*scale);ctx.lineTo(-2*scale,-r*.70);ctx.lineTo(0,-r*.87);ctx.lineTo(3*scale,-r*.70);ctx.lineTo(5*scale,9*scale);ctx.closePath();ctx.fill();ctx.restore();
 ctx.beginPath();ctx.arc(cx,cy,11*scale,0,Math.PI*2);ctx.fillStyle='#101720';ctx.fill();ctx.strokeStyle='#a2afc0';ctx.lineWidth=2*scale;ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,4*scale,0,Math.PI*2);ctx.fillStyle='#d5e0ec';ctx.fill();

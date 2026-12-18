@@ -441,14 +441,6 @@ canvas{
   font-size:12px;
   text-align:center
 }
-footer{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  color:#748196;
-  font-size:10px;
-  padding:15px 0
-}
 dialog{
   width:min(540px,calc(100% - 24px));
   background:#18212c;
@@ -579,10 +571,6 @@ h1{
 .table-head,.ledger-row{
   font-size:10px;
   padding:8px 5px
-}
-footer{
-  font-size:9px;
-  flex-wrap:wrap
 }
 }
 @media(prefers-reduced-motion:reduce){
@@ -893,8 +881,9 @@ to{
   transition:none
 }
 }
-/* Viewport-first layout: consistent desktop arrangement at split-screen
-   widths, with a stacked, touch-friendly layout on small screens. */
+
+/* Keep the original stacked layout through 680px. Only desktop fills the viewport. */
+@media(min-width:681px){
 :root{
   --gap:clamp(6px,.7vw,16px);
   --pad:clamp(8px,1vw,20px);
@@ -970,9 +959,7 @@ main>*{min-width:0}
 .ledger-row>span{min-width:0;overflow-wrap:anywhere}
 #ledger{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .empty{margin:0;padding:14px 8px}
-footer{padding:0 2px;flex:none;font-size:clamp(9px,.7vw,12px);line-height:1.35;align-items:center}
 dialog{max-height:100dvh}
-@media(min-width:640px){
   .shell{height:100vh;height:100dvh;min-height:620px}
   main{
     grid-template-columns:minmax(0,1fr) minmax(280px,36%);
@@ -998,7 +985,7 @@ dialog{max-height:100dvh}
   .mode-bar{flex-wrap:nowrap}
   .mode-options{flex:0 0 auto}
 }
-@media(min-width:640px) and (max-height:750px){
+@media(min-width:681px) and (max-height:750px){
   .shell{min-height:620px}
   .bet{padding:8px;gap:5px}
   .mode-bar{padding:6px 8px}
@@ -1007,58 +994,5 @@ dialog{max-height:100dvh}
   .chips button{min-height:24px;padding:3px 0}
   .section-title{min-height:12px}
   .session .section-title{padding:7px 9px}
-}
-@media(max-width:639px){
-  .shell{--gap:6px;--pad:7px}
-  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(230px,1fr) auto minmax(76px,auto)}
-  header{min-height:48px}
-  .header-right{gap:6px}
-  .brand{gap:5px}
-  .mark{font-size:27px;letter-spacing:-5px;margin-right:3px}
-  h1{font-size:28px}
-  .brand small{letter-spacing:1.3px;font-size:7px}
-  .wallet strong{font-size:17px}
-  .wallet small{font-size:8px}
-  .icon{width:38px;height:38px}
-  .history{min-height:29px}
-  .stage{min-height:230px}
-  .stage-top{font-size:9px}
-  .gauge-wrap{padding:0 2px 4px;min-height:172px}
-  .gauge-wrap canvas{min-height:112px}
-  #multiplier{font-size:clamp(36px,5.9dvh,64px)}
-  #stateHint{font-size:10px;min-height:2.5em}
-  .stage-bottom{padding:4px 10px 8px}
-  .directions{padding-bottom:5px}
-  .mode-bar{padding:6px 8px}
-  .mode-options button{padding:8px 9px}
-  .bet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bet{padding:7px;gap:6px}
-  .bet-body{grid-template-columns:minmax(0,1fr);gap:6px}
-  .amount{height:36px;grid-template-columns:29px minmax(0,1fr) 29px}
-  .chips button{min-height:28px}
-  .action{min-height:52px}
-  .auto-label{font-size:9px;gap:3px}
-  .auto-label input{margin:0}
-  .auto-row{font-size:9px}
-  .auto-row input{width:53px}
-  .session{max-height:154px}
-  #ledger{max-height:105px}
-  .table-head,.ledger-row{padding:7px 8px}
-  footer{justify-content:space-between;gap:3px}
-}
-@media(max-width:350px){
-  .mode-label span{font-size:9px}
-  .mode-options button{padding:7px 6px}
-  .bet-heading strong{font-size:12px}
-  .auto-row{font-size:8px}
-  .auto-row input{width:48px}
-  .stage-top .muted{display:none}
-}
-@media(max-width:639px) and (min-height:810px){
-  .shell{height:100dvh}
-  main{grid-template-rows:minmax(245px,1fr) auto minmax(76px,104px)}
-}
-@media(prefers-reduced-motion:reduce){
-  *{scroll-behavior:auto!important}
 }
 `;

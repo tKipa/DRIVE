@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:' + port);
     await page.waitForFunction(() => document.querySelector('#stateLabel')?.textContent === 'PLACE YOUR BETS');
-    const sizes = [[2560,1440],[1920,1080],[1440,900],[1280,720],[960,900],[720,900],[640,700],[1024,500],[430,932],[390,844],[375,667],[320,568],[844,390]];
+    const sizes = [[2560,1440],[1920,1080],[1440,900],[1280,720],[960,900],[720,900],[681,700],[680,700],[640,700],[1024,500],[430,932],[390,844],[375,667],[320,568],[844,390]];
     for (const [width,height] of sizes) {
       await page.setViewportSize({width,height});
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -38,20 +38,24 @@ const { chromium } = require('playwright');
           scrollHeight: document.documentElement.scrollHeight, main: rect('main'), stage: rect('.stage'),
           canvas: rect('canvas'), readout: rect('.gauge-readout'), controls: rect('.controls'),
           reverse: rect('#reverseAction'), drive: rect('#driveAction'), session: rect('.session'),
-          footer: rect('footer'), wallet: rect('.wallet'), menu: rect('#menuButton') };
+          footer: !!document.querySelector('footer'), wallet: rect('.wallet'), menu: rect('#menuButton') };
       });
       const label = width+'×'+height;
       assert.ok(m.scrollWidth <= width+1, label+' horizontal overflow '+JSON.stringify(m));
       assert.ok(m.canvas.width > 170 && m.canvas.height > 80, label+' canvas too small '+JSON.stringify(m.canvas));
-      assert.ok(m.canvas.bottom <= m.readout.y+1, label+' overlapping readout');
-      assert.ok(m.stage.bottom <= m.footer.y+1, label+' stage overflow');
+      assert.equal(m.footer, false, label+' unexpected page footer');
+      assert.ok(m.stage.bottom <= m.main.bottom+1, label+' stage overflow');
       assert.ok(m.reverse.width >= 60 && m.drive.width >= 60 && m.reverse.height >= 45 && m.drive.height >= 45, label+' action targets too small');
       assert.ok(m.wallet.right <= m.menu.x+1, label+' wallet overlaps menu');
-      if (width>=640) {
+      if (width>680) {
+        assert.ok(m.canvas.bottom <= m.readout.y+1, label+' overlapping desktop readout');
         assert.ok(m.stage.right <= m.controls.x+1, label+' desktop columns overlap');
         assert.ok(m.controls.bottom <= m.session.y+1, label+' session overlaps controls');
         assert.ok(m.drive.bottom <= m.session.y+1, label+' drive controls overlap session');
       } else {
+        assert.equal(m.canvas.height,260,label+' mobile dial height changed');
+        assert.equal(m.stage.x,9,label+' mobile side spacing changed');
+        assert.ok(Math.abs(m.canvas.bottom - m.readout.bottom - 3) < 1, label+' mobile readout moved');
         assert.ok(m.stage.bottom <= m.controls.y+1, label+' mobile stage overlaps controls');
         assert.ok(m.reverse.right <= m.drive.x+1, label+' mobile directions overlap');
         assert.ok(m.controls.bottom <= m.session.y+1, label+' mobile session overlaps controls');

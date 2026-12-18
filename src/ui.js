@@ -30,18 +30,20 @@ function draw(){
 const w=canvas.clientWidth,h=canvas.clientHeight, dpr=Math.min(devicePixelRatio||1,2);if(!w||!h)return;
 if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-const cx=w/2, cy=h*.69, r=Math.min(w*.39,h*.61), labelR=r*.76;
+// Fit the full semicircle within both dimensions, with scalable ticks and labels.
+const r=Math.max(12,Math.min(w*.455,h*.87)), scale=clamp(r/190,.72,3.5);
+const cx=w/2, cy=(h+r)/2-scale*4, labelR=r*.73;
 const point=(a,rr)=>[cx+Math.sin(a*Math.PI/180)*rr,cy-Math.cos(a*Math.PI/180)*rr];
 const arc=(a,b,rr,color,width)=>{ctx.beginPath();ctx.arc(cx,cy,rr,(a-90)*Math.PI/180,(b-90)*Math.PI/180);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
 let glow=ctx.createRadialGradient(cx,cy,r*.1,cx,cy,r*1.3);glow.addColorStop(0,'#1e2938');glow.addColorStop(1,'#11172000');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-arc(-94,94,r+11,'#303b4a',1);arc(-92,92,r+5,'#080d15',9);
-arc(-89,-4,r,'#ffba55',4);arc(4,89,r,'#4ca8ff',4);arc(-3,3,r,'#e9eff9',4);
-for(let i=0;i<=48;i++){let a=-88+i*176/48;let isMajor=i%6===0;let p=point(a,r-7),q=point(a,r-(isMajor?23:15));ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineWidth=isMajor?2:1;ctx.strokeStyle=isMajor?'#cfdae8':'#566478';ctx.stroke()}
+arc(-94,94,r+11*scale,'#303b4a',scale);arc(-92,92,r+5*scale,'#080d15',9*scale);
+arc(-89,-4,r,'#ffba55',4*scale);arc(4,89,r,'#4ca8ff',4*scale);arc(-3,3,r,'#e9eff9',4*scale);
+for(let i=0;i<=48;i++){let a=-88+i*176/48;let isMajor=i%6===0;let p=point(a,r-7*scale),q=point(a,r-(isMajor?23:15)*scale);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.lineWidth=(isMajor?2:1)*scale;ctx.strokeStyle=isMajor?'#cfdae8':'#566478';ctx.stroke()}
 const ls=sectors(displayPrevious.reverse,g.mode).reverse(), rs=sectors(displayPrevious.drive,g.mode), vals=[...ls,0,...rs];
-for(let i=0;i<9;i++){let a=(i-4)*22,p=point(a,labelR);ctx.font='800 '+Math.max(10,Math.min(15,r*.087))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=i===4?'#f4f6fa':i<4?colors.reverse:colors.drive;ctx.fillText(i===4?'0':mult(vals[i]),...p)}
-if(landing){const a=(landing.index-4)*22;arc(a-4,a+4,r+5,colors[landing.side],8)}
-ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);ctx.shadowColor=landing?colors[landing.side]:'#d6e4ff';ctx.shadowBlur=9;ctx.fillStyle='#edf5ff';ctx.beginPath();ctx.moveTo(-5,9);ctx.lineTo(-2,-r*.70);ctx.lineTo(0,-r*.87);ctx.lineTo(3,-r*.70);ctx.lineTo(5,9);ctx.closePath();ctx.fill();ctx.restore();
-ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.fillStyle='#101720';ctx.fill();ctx.strokeStyle='#a2afc0';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='#d5e0ec';ctx.fill();
+for(let i=0;i<9;i++){let a=(i-4)*22,p=point(a,labelR);ctx.font='800 '+Math.max(9,Math.min(32,r*.084))+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=i===4?'#f4f6fa':i<4?colors.reverse:colors.drive;ctx.fillText(i===4?'0':mult(vals[i]),p[0],p[1],labelR*.34)}
+if(landing){const a=(landing.index-4)*22;arc(a-4,a+4,r+5*scale,colors[landing.side],8*scale)}
+ctx.save();ctx.translate(cx,cy);ctx.rotate(angle*Math.PI/180);ctx.shadowColor=landing?colors[landing.side]:'#d6e4ff';ctx.shadowBlur=9*scale;ctx.fillStyle='#edf5ff';ctx.beginPath();ctx.moveTo(-5*scale,9*scale);ctx.lineTo(-2*scale,-r*.70);ctx.lineTo(0,-r*.87);ctx.lineTo(3*scale,-r*.70);ctx.lineTo(5*scale,9*scale);ctx.closePath();ctx.fill();ctx.restore();
+ctx.beginPath();ctx.arc(cx,cy,11*scale,0,Math.PI*2);ctx.fillStyle='#101720';ctx.fill();ctx.strokeStyle='#a2afc0';ctx.lineWidth=2*scale;ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,4*scale,0,Math.PI*2);ctx.fillStyle='#d5e0ec';ctx.fill();
 }
 function animate(to,ms){cancelAnimationFrame(raf);const from=angle,t0=performance.now();return new Promise(resolve=>{function frame(now){const t=clamp((now-t0)/ms,0,1);const ease=t*t*(3-2*t);angle=reduced?to:from+(to-from)*ease+Math.sin(t*Math.PI*5)*65*(1-t)*Math.sin(t*Math.PI);angle=clamp(angle,-88,88);draw();if(t<1)raf=requestAnimationFrame(frame);else{angle=to;draw();resolve()}}raf=requestAnimationFrame(frame)})}
 function render(){
@@ -110,7 +112,7 @@ function modal(title,body,page='detail'){
   if(page!=='main')$('backMenu').focus();
 }
 function openMenu(){
-  modal('GAME MENU','<div class="menu-profile"><div class="menu-avatar">D</div><div><b>DRIVE</b><small>JUMPRIFF · Demo player</small></div></div><div class="menu-section"><button class="menu-row" id="soundToggle" role="switch" aria-checked="'+sound.getEnabled()+'" aria-label="Sound"><span class="menu-symbol" aria-hidden="true">♫</span><span class="menu-label">Sound</span><span class="menu-switch"><span id="soundText">'+(sound.getEnabled()?'ON':'OFF')+'</span><span class="switch-track" aria-hidden="true"></span></span></button></div><div class="menu-section"><button class="menu-row" id="menuRules"><span class="menu-symbol" aria-hidden="true">?</span><span class="menu-label">How to play</span><span class="menu-chevron" aria-hidden="true">›</span></button><button class="menu-row" id="menuFair"><span class="menu-symbol" aria-hidden="true">✓</span><span class="menu-label">Provably Fair</span><span class="menu-chevron" aria-hidden="true">›</span></button></div><p class="menu-note">Active rounds continue while the menu is open.</p><div class="menu-footer">DRIVE V0.3 · PLAY-CREDIT DEMO</div>','main');
+  modal('GAME MENU','<div class="menu-profile"><div class="menu-avatar">D</div><div><b>DRIVE</b><small>JUMPRIFF · Demo player</small></div></div><div class="menu-section"><button class="menu-row" id="soundToggle" role="switch" aria-checked="'+sound.getEnabled()+'" aria-label="Sound"><span class="menu-symbol" aria-hidden="true">♫</span><span class="menu-label">Sound</span><span class="menu-switch"><span id="soundText">'+(sound.getEnabled()?'ON':'OFF')+'</span><span class="switch-track" aria-hidden="true"></span></span></button></div><div class="menu-section"><button class="menu-row" id="menuRules"><span class="menu-symbol" aria-hidden="true">?</span><span class="menu-label">How to play</span><span class="menu-chevron" aria-hidden="true">›</span></button><button class="menu-row" id="menuFair"><span class="menu-symbol" aria-hidden="true">✓</span><span class="menu-label">Provably Fair</span><span class="menu-chevron" aria-hidden="true">›</span></button></div><p class="menu-note">Active rounds continue while the menu is open.</p><div class="menu-footer">DRIVE V0.3.1 · PLAY-CREDIT DEMO</div>','main');
   $('soundToggle').onclick=()=>{const next=!sound.getEnabled();sound.setEnabled(next);$('soundToggle').setAttribute('aria-checked',String(next));$('soundText').textContent=next?'ON':'OFF'};
   $('menuRules').onclick=()=>{sound.play('click');rulesDialog()};
   $('menuFair').onclick=()=>{sound.play('click');fairOverview()};

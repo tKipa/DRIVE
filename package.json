@@ -1,6 +1,6 @@
 {
   "name": "jumpriff-drive",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "DRIVE by JUMPRIFF — responsive dual-direction crash game prototype",
   "scripts": {

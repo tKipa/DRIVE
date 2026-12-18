@@ -14,7 +14,7 @@ const modules = ['engine', 'sound', 'ui']
   .join('\n');
 
 const bundle = [
-  '/* DRIVE V0.3 | JUMPRIFF | Responsive JavaScript game demo */',
+  '/* DRIVE V0.3.1 | JUMPRIFF | Responsive JavaScript game demo */',
   '(function () {',
   "'use strict';",
   `const bootstrap = ${bootstrap.toString()};`,
@@ -34,7 +34,7 @@ fs.writeFileSync(path.join(dist, 'index.html'), [
   '<html lang="en">',
   '<head>',
   '  <meta charset="utf-8">',
-  '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
   '  <meta name="theme-color" content="#11151c">',
   '  <title>DRIVE — JUMPRIFF</title>',
   '  <script defer src="./drive.js"></script>',

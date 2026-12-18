@@ -1,6 +1,6 @@
 # DRIVE — JUMPRIFF
 
-Complete V0.3 JavaScript source. One responsive interface for mobile and desktop.
+Complete V0.3.1 JavaScript source. One responsive interface for mobile and desktop.
 No HTML source files are included in this repository. All UI markup and styles live in JavaScript.
 
 ## Run locally
@@ -38,6 +38,10 @@ Already have a website? The root drive.js is the complete standalone browser bun
 - `drive.js`: prebuilt single-file JavaScript game.
 
 When changing source files, regenerate the root standalone bundle with `npm run bundle`.
+
+## Responsive layout
+
+Desktop uses the full viewport without a fixed-width wrapper. From 640px up the speedometer stays on the left and the controls and session stay on the right. Below 640px the speedometer sits above side-by-side direction cards. Extremely short windows scroll vertically to keep the controls readable. The session history scrolls independently. The canvas fits and redraws whenever the viewport changes.
 
 ## Game mechanics and scope
 

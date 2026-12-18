@@ -25,6 +25,10 @@ const { chromium } = require('playwright');
     page.on('pageerror', e => errors.push(e.message));
     await page.goto('http://127.0.0.1:' + port);
     await page.waitForFunction(() => document.querySelector('#stateLabel')?.textContent === 'PLACE YOUR BETS');
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => document.fonts.check('italic 700 40px Race') && document.fonts.check('700 16px Dash')));
+    assert.equal(await page.locator('#track').count(),1);
+    assert.equal(await page.locator('iframe').count(),0);
     const sizes = [[2560,1440],[1920,1080],[1440,900],[1280,720],[960,900],[720,900],[681,700],[680,700],[640,700],[1024,500],[430,932],[390,844],[375,667],[320,568],[844,390]];
     for (const [width,height] of sizes) {
       await page.setViewportSize({width,height});
@@ -36,13 +40,14 @@ const { chromium } = require('playwright');
         };
         return { viewport: innerWidth, scrollWidth: document.documentElement.scrollWidth,
           scrollHeight: document.documentElement.scrollHeight, main: rect('main'), stage: rect('.stage'),
-          canvas: rect('canvas'), readout: rect('.gauge-readout'), controls: rect('.controls'),
+          canvas: rect('#gauge'), dial: rect('.gauge-wrap'), readout: rect('.gauge-readout'), controls: rect('.controls'),
           reverse: rect('#reverseAction'), drive: rect('#driveAction'), session: rect('.session'),
-          footer: !!document.querySelector('footer'), wallet: rect('.wallet'), menu: rect('#menuButton') };
+          counter: !!document.querySelector('#roundId, .flag') || /\bround\b/i.test(document.querySelector('.shell').innerText), footer: !!document.querySelector('footer'), wallet: rect('.wallet'), menu: rect('#menuButton') };
       });
       const label = width+'×'+height;
       assert.ok(m.scrollWidth <= width+1, label+' horizontal overflow '+JSON.stringify(m));
       assert.ok(m.canvas.width > 170 && m.canvas.height > 80, label+' canvas too small '+JSON.stringify(m.canvas));
+      assert.equal(m.counter, false, label+' unexpected round text');
       assert.equal(m.footer, false, label+' unexpected page footer');
       assert.ok(m.stage.bottom <= m.main.bottom+1, label+' stage overflow');
       assert.ok(m.reverse.width >= 60 && m.drive.width >= 60 && m.reverse.height >= 45 && m.drive.height >= 45, label+' action targets too small');
@@ -53,9 +58,9 @@ const { chromium } = require('playwright');
         assert.ok(m.controls.bottom <= m.session.y+1, label+' session overlaps controls');
         assert.ok(m.drive.bottom <= m.session.y+1, label+' drive controls overlap session');
       } else {
-        assert.equal(m.canvas.height,260,label+' mobile dial height changed');
+        assert.equal(m.dial.height,260,label+' mobile dial height changed');
         assert.equal(m.stage.x,9,label+' mobile side spacing changed');
-        assert.ok(Math.abs(m.canvas.bottom - m.readout.bottom - 3) < 1, label+' mobile readout moved');
+        assert.ok(m.canvas.bottom <= m.readout.y+1 && m.readout.bottom <= m.dial.bottom+1, label+' mobile readout outside dial or overlapping needle');
         assert.ok(m.stage.bottom <= m.controls.y+1, label+' mobile stage overlaps controls');
         assert.ok(m.reverse.right <= m.drive.x+1, label+' mobile directions overlap');
         assert.ok(m.controls.bottom <= m.session.y+1, label+' mobile session overlaps controls');
@@ -63,7 +68,13 @@ const { chromium } = require('playwright');
       console.log('PASS',label,'no horizontal overflow, readable gauge, distinct controls');
     }
     await page.setViewportSize({width:390,height:844});
+    await page.locator('[data-mode="hard"]').click();
+    assert.equal(await page.locator('[data-mode="hard"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#sound').click();
     await page.locator('#menuButton').click();
+    assert.equal(await page.locator('#soundToggle').getAttribute('aria-checked'),'true');
+    await page.locator('#soundToggle').click();
+    assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');
     await page.locator('#menuRules').click();
     assert.match(await page.locator('#modalTitle').textContent(), /HOW TO PLAY/);
     await page.setViewportSize({width:1280,height:720});

@@ -1,6 +1,6 @@
 # DRIVE — JUMPRIFF
 
-Complete V0.3.1 JavaScript source. One responsive interface for mobile and desktop.
+Complete V0.4.0 Night Circuit JavaScript source. One responsive interface for mobile and desktop.
 No HTML source files are included in this repository. All UI markup and styles live in JavaScript.
 
 ## Run locally
@@ -29,6 +29,7 @@ Already have a website? The root drive.js is the complete standalone browser bun
 - `src/bootstrap.js`: DOM mount, viewport and game initialization.
 - `src/layout.js`: game UI markup in JavaScript.
 - `src/styles.js`: responsive desktop/mobile theme in JavaScript.
+- `src/fonts.js`: embedded Inter and Barlow Condensed subsets with SIL Open Font License notices.
 - `src/engine.js`: weighted RNG, game state, settlement, progression and replay.
 - `src/sound.js`: optional synthesized audio cues and stored preference.
 - `src/ui.js`: speedometer, betting panels, menu, rules, and interactions.
